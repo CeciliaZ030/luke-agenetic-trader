@@ -1,17 +1,20 @@
-use std::io::{Write, 
-    stdin,
-    stdout};
+// use std::io::{Write,
+//     stdin,
+//     stdout};
 
 use dotenv::dotenv;
 use rig::{
     client::{CompletionClient, ProviderClient},
-    completion::Prompt,
+    // completion::Prompt,
     providers::anthropic,
 };
+use tokio::io::{self, AsyncBufReadExt, BufReader};
 use tokio::{
-    // io::stdin, 
-    join, spawn, sync::mpsc::channel};
-use tokio::{io::{self, AsyncBufReadExt, BufReader}, sync::mpsc};
+    // io::stdin,
+    join,
+    spawn,
+    sync::mpsc::channel,
+};
 
 #[tokio::main]
 async fn main() {
@@ -49,7 +52,6 @@ async fn main() {
         let mut lines = stdin.lines();
 
         while let Ok(Some(line)) = lines.next_line().await {
-            
             if line.contains("exit") {
                 break;
             }
@@ -62,18 +64,16 @@ async fn main() {
     let claude_handle = spawn(async move {
         let claude = anthropic::Client::from_env();
 
-        let agent = claude
+        let _agent = claude
             .agent(anthropic::CLAUDE_4_OPUS)
             .preamble("You are helpful")
             .temperature(0.7)
             .build();
-        // println!("waiting");
         while let Some(user_input) = rx.recv().await {
-            let response = agent.prompt(user_input.clone()).await.unwrap();
-            println!("{response:?}");
+            println!("{user_input:?}");
+            // let response = agent.prompt(user_input.clone()).await.unwrap();
+            // println!("{response:?}");
         }
-
-        
     });
 
     let _res = join!(claude_handle, user_io_handle);
