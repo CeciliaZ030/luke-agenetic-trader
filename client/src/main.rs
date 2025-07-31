@@ -1,14 +1,19 @@
-// use std::io::{Write,
-//     stdin,
-//     stdout};
-
 use dotenv::dotenv;
 use rig::{
     client::{CompletionClient, ProviderClient},
     // completion::Prompt,
     providers::anthropic,
 };
-use tokio::io::{self, AsyncBufReadExt, BufReader};
+use rmcp::{
+    model::CallToolRequestParam,
+    service::ServiceExt,
+    transport::{ConfigureCommandExt, TokioChildProcess},
+    // ClientHandler
+};
+use tokio::{
+    io::{self, AsyncBufReadExt, BufReader},
+    process::Command,
+};
 use tokio::{
     // io::stdin,
     join,
@@ -16,12 +21,17 @@ use tokio::{
     sync::mpsc::channel,
 };
 
+// #[derive(Clone, Debug, Default)]
+// pub struct SamplingDemoClient;
+
+// impl ClientHandler for SamplingDemoClient {
+
+// }
+
 #[tokio::main]
-async fn main() {
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
     dotenv().ok();
-
     let (tx, mut rx) = channel(100);
-
     let user_io_handle = spawn(async move {
         // let mut user_input = String::new();
         // println!("uinput");
@@ -77,4 +87,52 @@ async fn main() {
     });
 
     let _res = join!(claude_handle, user_io_handle);
+
+    // let servers_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    //     .parent()
+    //     .expect("CARGO_MANIFEST_DIR is not set")
+    //     .join("servers");
+    // let client = SamplingDemoClient;
+    //  let client = client
+    let service = ()
+        .serve(TokioChildProcess::new(Command::new("cargo")
+            .configure(
+                |cmd| {
+                    cmd.arg("run")
+                        .arg("--bin")
+                        .arg("server")
+            //             .arg("--example")
+            //             .arg("servers_sampling_stdio")
+            //             .current_dir(servers_dir)
+                    ;
+                },
+            )
+        )?)
+        .await
+    //     // .inspect_err(|e| {
+    //     //     tracing::error!("client error: {:?}", e);
+    //     // })
+        ?;
+
+    // Get server information
+    let server_info = service.peer_info();
+    println!("Connected to server: {server_info:#?}");
+
+    // List available tools
+    let tools = service.list_tools(Default::default()).await?;
+    println!("Available tools: {tools:#?}");
+
+    // Call a tool
+    let result = service
+        .call_tool(CallToolRequestParam {
+            name: "increment".into(),
+            arguments: None,
+        })
+        .await?;
+    println!("Result: {result:#?}");
+
+    // Gracefully close the connection
+    service.cancel().await?;
+
+    Ok(())
 }
