@@ -1,8 +1,16 @@
 use std::sync::Arc;
 
-use rmcp::{tool_handler, ErrorData as McpError, ServiceExt, model::*, tool, tool_router, transport::stdio,
-    // handler::server::tool::ToolCallContext, 
-    handler::server::router::tool::ToolRouter};
+use rmcp::{
+    ErrorData as McpError,
+    ServiceExt,
+    // handler::server::tool::ToolCallContext,
+    handler::server::router::tool::ToolRouter,
+    model::*,
+    tool,
+    tool_handler,
+    tool_router,
+    transport::stdio,
+};
 use tokio::sync::Mutex;
 
 #[derive(Clone)]

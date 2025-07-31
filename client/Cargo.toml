@@ -2,8 +2,10 @@
 name = "client"
 version = "0.1.0"
 edition = "2024"
+default-run = "client"
 
 [dependencies]
-dotenv = "0.15.0"
-rig-core = "0.16.0"
-tokio = { version = "1.47.0", features = ["io-std", "macros", "rt-multi-thread"] }
+dotenv.workspace = true
+rig-core.workspace = true
+rmcp.workspace = true
+tokio.workspace = true
