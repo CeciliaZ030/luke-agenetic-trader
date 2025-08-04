@@ -5,7 +5,11 @@ edition = "2024"
 default-run = "client"
 
 [dependencies]
+anyhow.workspace = true
 dotenv.workspace = true
 rig-core.workspace = true
 rmcp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
 tokio.workspace = true
